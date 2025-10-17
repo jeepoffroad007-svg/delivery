@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Delivery Cost Calculator</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      max-width: 600px;
+    }
+    input, button {
+      padding: 10px;
+      width: 100%;
+      margin: 10px 0;
+    }
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Delivery Cost Calculator</h2>
+<p>From: 51 Domigan Rd, Sunbury, OH 43074</p>
+
+<input type="text" id="destination" placeholder="Enter destination address" />
+<button onclick="calculateCost()">Calculate Delivery Cost</button>
+
+<div id="result"></div>
+
+<script>
+  const origin = "51 Domigan Rd, Sunbury, OH 43074";
+  const apiKey = "YOUR_GOOGLE_MAPS_API_KEY";  // Replace with your actual API key
+
+  async function calculateCost() {
+    const destination = document.getElementById("destination").value;
+    if (!destination) {
+      alert("Please enter a destination address.");
+      return;
+    }
+
+    const url = `https://maps.googleapis.com/maps/api/distancematrix/json?origins=${encodeURIComponent(origin)}&destinations=${encodeURIComponent(destination)}&units=imperial&key=${apiKey}`;
+
+    try {
+      const proxyUrl = 'https://cors-anywhere.herokuapp.com/'; // CORS workaround (for development only)
+      const response = await fetch(proxyUrl + url);
+      const data = await response.json();
+
+      if (data.status !== "OK") throw new Error("API error");
+
+      const distanceText = data.rows[0].elements[0].distance.text;
+      const miles = parseFloat(distanceText.replace("mi", "").trim());
+
+      // Pricing logic
+      let cost = 85;
+      if (miles <= 10) {
+        cost += miles * 2;
+      } else {
+        cost += (10 * 2) + ((miles - 10) * 7);
+      }
+
+      document.getElementById("result").innerHTML = `
+        Distance: ${miles.toFixed(2)} miles<br>
+        Total Delivery Cost: <strong>$${cost.toFixed(2)}</strong>
+      `;
+    } catch (err) {
+      console.error(err);
+      document.getElementById("result").innerText = "Error calculating delivery cost.";
+    }
+  }
+</script>
+
+</body>
+</html>
